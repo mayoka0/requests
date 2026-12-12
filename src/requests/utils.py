@@ -167,7 +167,7 @@ def super_len(o: Any) -> int:
         o = o.encode("utf-8")
 
     if hasattr(o, "__len__"):
-        total_length = len(o)
+        total_length = o.nbytes if isinstance(o, memoryview) else len(o)
 
     elif hasattr(o, "len"):
         total_length = o.len

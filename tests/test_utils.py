@@ -98,6 +98,10 @@ class TestSuperLen:
     def test_string(self):
         assert super_len("Test") == 4
 
+    def test_typed_memoryview(self):
+        data = b"Test"
+        assert super_len(memoryview(data).cast("H")) == len(data)
+
     @pytest.mark.parametrize(
         "mode, warnings_num",
         (
