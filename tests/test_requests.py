@@ -21,6 +21,7 @@ from requests.adapters import HTTPAdapter
 from requests.auth import HTTPDigestAuth, _basic_auth_str
 from requests.compat import (
     JSONDecodeError,
+    Mapping,
     Morsel,
     MutableMapping,
     builtin_str,
@@ -174,6 +175,31 @@ class TestRequests:
         )
         prep = session.prepare_request(request)
         assert prep.url == "http://example.com/?z=1&a=1&k=1&d=1"
+
+    def test_registered_mapping_proxy_is_encoded(self):
+        # items() is only reachable through __getattr__ on the proxy
+        @Mapping.register
+        class MappingProxy:
+            def __init__(self, data):
+                self._data = data
+
+            def __getattr__(self, name):
+                return getattr(self._data, name)
+
+            def __iter__(self):
+                return iter(self._data)
+
+            def __getitem__(self, key):
+                return self._data[key]
+
+            def __len__(self):
+                return len(self._data)
+
+        proxy = MappingProxy({"xy": "value"})
+        url = requests.Request("GET", "http://example.com", params=proxy).prepare().url
+        assert url == "http://example.com/?xy=value"
+        body = requests.Request("POST", "http://example.com", data=proxy).prepare().body
+        assert body == "xy=value"
 
     def test_params_bytes_are_encoded(self):
         request = requests.Request(

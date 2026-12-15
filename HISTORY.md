@@ -6,6 +6,10 @@ dev
 
 - \[Short description of non-trivial change.\]
 
+**Bugfixes**
+- Fixed registered `Mapping` proxies that expose `items()` through
+  `__getattr__` being encoded as keys instead of key/value pairs. (#7653)
+
 
 2.34.2 (2026-05-14)
 -------------------
